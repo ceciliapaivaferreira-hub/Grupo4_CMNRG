@@ -1,0 +1,83 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professores | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Professores</h1>
+                <p>Gerenciamento dos professores cadastrados.</p>
+            </div>
+            <a th:href="@{/professores/novo}" class="btn-primary">
+                + Novo professor
+            </a>
+        </header>
+
+        <div th:if="${mensagem}" class="alert-success" th:text="${mensagem}"></div>
+        <div th:if="${erro}" class="alert-error" th:text="${erro}"></div>
+
+        <section class="content-card">
+            <table>
+                <thead>
+                <tr>
+                    <th>Matrícula</th>
+                    <th>Nome</th>
+                    <th>Presença</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="professor : ${professores}">
+                    <td th:text="${professor.matricula}"></td>
+                    <td th:text="${professor.nome}"></td>
+                    <td th:text="${professor.presenca == true ? 'Presente' : 'Ausente'}"></td>
+                    <td>
+                        <a th:href="@{/professores/editar/{id}(id=${professor.id})}">
+                            Editar
+                        </a>
+
+                        <form th:action="@{/professores/excluir/{id}(id=${professor.id})}"
+                              method="post"
+                              style="display:inline"
+                              onsubmit="return confirm('Deseja realmente excluir este professor?')">
+                            <button type="submit">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(professores)}">
+                    <td colspan="4">Nenhum professor cadastrado.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

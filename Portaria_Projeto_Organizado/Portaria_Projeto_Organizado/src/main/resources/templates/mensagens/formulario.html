@@ -1,0 +1,404 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nova solicitação | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}" class="active">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Nova solicitação de saída</h1>
+                <p>Selecione a turma e os alunos que serão liberados.</p>
+            </div>
+        </header>
+
+        <div th:if="${erro}" class="alert-error" th:text="${erro}"></div>
+
+        <section class="content-card">
+
+            <form th:action="@{/mensagens/salvar}"
+                  th:object="${mensagem}"
+                  method="post"
+                  id="formularioSolicitacao">
+
+                <div class="form-group">
+                    <label for="tipo">Tipo de saída</label>
+
+                    <select id="tipo" th:field="*{tipo}" required>
+                        <option value="">Selecione o tipo</option>
+                        <option value="SAIDA_ANTECIPADA_TURMA">
+                            Saída antecipada solicitada pela turma
+                        </option>
+                        <option value="LIBERACAO_EXTRAORDINARIA">
+                            Liberação extraordinária pela secretaria
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="turmaId">1. Selecione a turma</label>
+
+                    <select id="turmaId" name="turmaId" required>
+                        <option value="">Escolha uma turma</option>
+
+                        <option th:each="turma : ${turmas}"
+                                th:value="${turma.id}"
+                                th:text="${turma.curso + ' - ' + turma.ano + turma.letra}">
+                        </option>
+                    </select>
+                </div>
+
+                <div id="areaSelecao" style="display:none;">
+
+                    <div class="form-group">
+                        <label>2. Como deseja selecionar os alunos?</label>
+
+                        <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:10px;">
+                            <button type="button" class="btn-primary"
+                                    id="botaoTurmaInteira">
+                                Liberar turma inteira
+                            </button>
+
+                            <button type="button" class="btn-secondary"
+                                    id="botaoSelecionarAlunos">
+                                Escolher alunos
+                            </button>
+                        </div>
+                    </div>
+
+                    <input type="hidden" name="turmaInteira"
+                           id="turmaInteira" value="false">
+
+                    <div id="avisoTurma"
+                         style="display:none; padding:15px; margin:15px 0; background:#e8f5e9; border-radius:8px;">
+                        <strong>Turma inteira selecionada.</strong>
+                        <p id="quantidadeTurma" style="margin-top:5px;"></p>
+                    </div>
+
+                    <div id="areaAlunos" style="display:none;">
+
+                        <div class="form-group">
+                            <label>Alunos da turma</label>
+
+                            <input type="text" id="pesquisaAluno"
+                                   placeholder="Pesquisar aluno pelo nome ou matrícula...">
+
+                            <div style="display:flex; gap:10px; margin:12px 0;">
+                                <button type="button" class="btn-secondary"
+                                        id="marcarTodos">
+                                    Marcar todos
+                                </button>
+
+                                <button type="button" class="btn-secondary"
+                                        id="desmarcarTodos">
+                                    Desmarcar todos
+                                </button>
+                            </div>
+
+                            <div id="listaAlunos"
+                                 style="max-height:300px; overflow-y:auto; border:1px solid #ddd; border-radius:8px; padding:12px;">
+                                <p id="mensagemLista">
+                                    Selecione uma turma para carregar os alunos.
+                                </p>
+                            </div>
+
+                            <p style="margin-top:10px;">
+                                Selecionados: <strong id="contadorAlunos">0</strong>
+                            </p>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="form-group" id="campoProfessor">
+                    <label for="professorId">Professor responsável</label>
+
+                    <select id="professorId" name="professorId">
+                        <option value="">Selecione o professor</option>
+
+                        <option th:each="professor : ${professores}"
+                                th:value="${professor.id}"
+                                th:text="${professor.nome}">
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="detalhamento">Motivo / detalhamento da saída</label>
+
+                    <textarea id="detalhamento"
+                              th:field="*{detalhamento}"
+                              rows="4"
+                              placeholder="Descreva o motivo da saída..."
+                              required></textarea>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">
+                        Registrar solicitação
+                    </button>
+
+                    <a th:href="@{/mensagens}" class="btn-secondary">
+                        Cancelar
+                    </a>
+                </div>
+
+            </form>
+
+        </section>
+    </main>
+</div>
+
+<script>
+    const turmaSelect = document.getElementById("turmaId");
+    const areaSelecao = document.getElementById("areaSelecao");
+    const areaAlunos = document.getElementById("areaAlunos");
+    const avisoTurma = document.getElementById("avisoTurma");
+    const turmaInteira = document.getElementById("turmaInteira");
+    const quantidadeTurma = document.getElementById("quantidadeTurma");
+    const pesquisaAluno = document.getElementById("pesquisaAluno");
+    const contadorAlunos = document.getElementById("contadorAlunos");
+    const listaAlunos = document.getElementById("listaAlunos");
+    const campoProfessor = document.getElementById("campoProfessor");
+    const professorSelect = document.getElementById("professorId");
+
+    let alunosCarregados = [];
+
+    async function carregarAlunos() {
+        const turmaId = turmaSelect.value;
+
+        alunosCarregados = [];
+        listaAlunos.innerHTML = "<p>Carregando alunos...</p>";
+        contadorAlunos.textContent = "0";
+
+        if (!turmaId) return;
+
+        try {
+            const resposta = await fetch(
+                `/mensagens/turma/${turmaId}/alunos`
+            );
+
+            if (!resposta.ok) {
+                throw new Error("Não foi possível carregar os alunos.");
+            }
+
+            alunosCarregados = await resposta.json();
+
+            listaAlunos.innerHTML = "";
+
+            if (alunosCarregados.length === 0) {
+                listaAlunos.innerHTML =
+                    "<p>Esta turma ainda não possui alunos cadastrados.</p>";
+                return;
+            }
+
+            alunosCarregados.forEach(aluno => {
+                const label = document.createElement("label");
+                label.style.cssText =
+                    "display:flex; align-items:center; gap:10px; padding:8px; border-bottom:1px solid #eee;";
+
+                const checkbox = document.createElement("input");
+                checkbox.type = "checkbox";
+                checkbox.name = "alunosIds";
+                checkbox.value = aluno.id;
+
+                checkbox.addEventListener("change", atualizarContador);
+
+                const texto = document.createElement("span");
+                const nome = document.createElement("strong");
+                nome.textContent = aluno.nome;
+
+                const matricula = document.createElement("small");
+                matricula.textContent = " - Matrícula: " + aluno.matricula;
+
+                texto.appendChild(nome);
+                texto.appendChild(matricula);
+
+                label.appendChild(checkbox);
+                label.appendChild(texto);
+
+                listaAlunos.appendChild(label);
+            });
+
+        } catch (erro) {
+            listaAlunos.innerHTML =
+                "<p>Erro ao carregar os alunos. Tente selecionar a turma novamente.</p>";
+            console.error(erro);
+        }
+    }
+
+    async function atualizarTurma() {
+        const turmaId = turmaSelect.value;
+
+        areaSelecao.style.display = turmaId ? "block" : "none";
+        areaAlunos.style.display = "none";
+        avisoTurma.style.display = "none";
+        turmaInteira.value = "false";
+        pesquisaAluno.value = "";
+
+        if (turmaId) {
+            await carregarAlunos();
+        } else {
+            alunosCarregados = [];
+            listaAlunos.innerHTML =
+                "<p>Selecione uma turma para carregar os alunos.</p>";
+        }
+
+        atualizarContador();
+    }
+
+    function selecionarTurmaInteira() {
+        if (!turmaSelect.value) return;
+
+        if (alunosCarregados.length === 0) {
+            alert("Esta turma não possui alunos cadastrados.");
+            return;
+        }
+
+        turmaInteira.value = "true";
+        areaAlunos.style.display = "none";
+        avisoTurma.style.display = "block";
+
+        quantidadeTurma.textContent =
+            alunosCarregados.length +
+            " aluno(s) serão incluídos automaticamente.";
+
+        atualizarContador();
+    }
+
+    function selecionarIndividualmente() {
+        if (!turmaSelect.value) return;
+
+        if (alunosCarregados.length === 0) {
+            alert("Esta turma não possui alunos cadastrados.");
+            return;
+        }
+
+        turmaInteira.value = "false";
+        avisoTurma.style.display = "none";
+        areaAlunos.style.display = "block";
+
+        filtrarAlunos();
+        atualizarContador();
+    }
+
+    function atualizarContador() {
+        const selecionados = listaAlunos.querySelectorAll(
+            'input[name="alunosIds"]:checked'
+        );
+
+        contadorAlunos.textContent = selecionados.length;
+    }
+
+    function atualizarProfessor() {
+        const saidaAntecipada =
+            document.getElementById("tipo").value ===
+            "SAIDA_ANTECIPADA_TURMA";
+
+        campoProfessor.style.display =
+            saidaAntecipada ? "block" : "none";
+
+        professorSelect.required = saidaAntecipada;
+
+        if (!saidaAntecipada) {
+            professorSelect.value = "";
+        }
+    }
+
+    function filtrarAlunos() {
+        const termo = pesquisaAluno.value.toLowerCase();
+
+        const itens = listaAlunos.querySelectorAll("label");
+
+        itens.forEach(item => {
+            const texto = item.textContent.toLowerCase();
+            item.style.display =
+                texto.includes(termo) ? "flex" : "none";
+        });
+    }
+
+    turmaSelect.addEventListener("change", atualizarTurma);
+
+    document.getElementById("botaoTurmaInteira")
+        .addEventListener("click", selecionarTurmaInteira);
+
+    document.getElementById("botaoSelecionarAlunos")
+        .addEventListener("click", selecionarIndividualmente);
+
+    document.getElementById("tipo")
+        .addEventListener("change", atualizarProfessor);
+
+    document.getElementById("marcarTodos")
+        .addEventListener("click", () => {
+            listaAlunos.querySelectorAll('input[name="alunosIds"]')
+                .forEach(checkbox => {
+                    if (checkbox.closest("label").style.display !== "none") {
+                        checkbox.checked = true;
+                    }
+                });
+
+            atualizarContador();
+        });
+
+    document.getElementById("desmarcarTodos")
+        .addEventListener("click", () => {
+            listaAlunos.querySelectorAll('input[name="alunosIds"]')
+                .forEach(checkbox => checkbox.checked = false);
+
+            atualizarContador();
+        });
+
+    pesquisaAluno.addEventListener("input", filtrarAlunos);
+
+    document.getElementById("formularioSolicitacao")
+        .addEventListener("submit", function(event) {
+
+            if (!turmaSelect.value) {
+                event.preventDefault();
+                alert("Selecione uma turma.");
+                return;
+            }
+
+            if (alunosCarregados.length === 0) {
+                event.preventDefault();
+                alert("A turma selecionada não possui alunos.");
+                return;
+            }
+
+            const selecionados = listaAlunos.querySelectorAll(
+                'input[name="alunosIds"]:checked'
+            );
+
+            if (turmaInteira.value !== "true" &&
+                selecionados.length === 0) {
+                event.preventDefault();
+                alert("Selecione pelo menos um aluno.");
+            }
+        });
+
+    atualizarProfessor();
+</script>
+
+</body>
+</html>

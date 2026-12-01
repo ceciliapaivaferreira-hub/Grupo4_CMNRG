@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+
+        <nav>
+            <a th:href="@{/}" class="active">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}">Solicitações</a>
+            <a th:href="@{/portaria/saidas}">Portaria</a>
+            <a th:href="@{/portaria/historico}">Histórico</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Painel inicial</h1>
+                <p>Bem-vindo ao Sistema de Controle de Saídas Escolares.</p>
+            </div>
+        </header>
+
+        <div class="dashboard-welcome">
+            <h2>Controle de acesso e autorizações</h2>
+            <p>
+                Gerencie solicitações de saída, acompanhe aprovações
+                e consulte as informações escolares em um só lugar.
+            </p>
+        </div>
+
+        <section class="dashboard-cards">
+
+            <a th:href="@{/alunos}" class="dashboard-card">
+                <div class="card-icon">01</div>
+                <h3>Alunos</h3>
+                <p>Consultar e cadastrar alunos.</p>
+                <span>Acessar página →</span>
+            </a>
+
+            <a th:href="@{/professores}" class="dashboard-card">
+                <div class="card-icon">02</div>
+                <h3>Professores</h3>
+                <p>Consultar e cadastrar professores.</p>
+                <span>Acessar página →</span>
+            </a>
+
+            <a th:href="@{/turmas}" class="dashboard-card">
+                <div class="card-icon">03</div>
+                <h3>Turmas</h3>
+                <p>Gerenciar turmas e seus alunos.</p>
+                <span>Acessar página →</span>
+            </a>
+
+            <a th:href="@{/mensagens}" class="dashboard-card">
+                <div class="card-icon">04</div>
+                <h3>Solicitações</h3>
+                <p>Consultar pedidos de saída escolar.</p>
+                <span>Acessar página →</span>
+            </a>
+
+            <a th:href="@{/professor/solicitacoes}" class="dashboard-card">
+                <div class="card-icon">05</div>
+                <h3>Aprovação docente</h3>
+                <p>Visualizar e analisar solicitações.</p>
+                <span>Acessar página →</span>
+            </a>
+
+            <a th:href="@{/secretaria/solicitacoes}" class="dashboard-card">
+                <div class="card-icon">06</div>
+                <h3>Secretaria</h3>
+                <p>Realizar a liberação de saídas autorizadas.</p>
+                <span>Acessar página →</span>
+            </a>
+
+            <a th:href="@{/portaria/saidas}" class="dashboard-card">
+                <div class="card-icon">07</div>
+                <h3>Portaria</h3>
+                <p>Registrar a saída dos estudantes.</p>
+                <span>Acessar página →</span>
+            </a>
+
+            <a th:href="@{/portaria/historico}" class="dashboard-card">
+                <div class="card-icon">08</div>
+                <h3>Histórico</h3>
+                <p>Consultar saídas já registradas.</p>
+                <span>Acessar página →</span>
+            </a>
+
+
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

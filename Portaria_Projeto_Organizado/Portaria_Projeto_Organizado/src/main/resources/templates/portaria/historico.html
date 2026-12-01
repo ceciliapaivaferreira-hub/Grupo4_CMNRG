@@ -1,0 +1,116 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Histórico de Saídas | Portaria</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+  <aside class="sidebar">
+    <h2>PORTARIA</h2>
+    <p class="sidebar-subtitle">Área da portaria</p>
+
+    <nav>
+      <a th:href="@{/}">Início</a>
+      <a th:href="@{/portaria/saidas}">Saídas autorizadas</a>
+      <a th:href="@{/portaria/historico}" class="active">
+        Histórico de saídas
+      </a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h1>Histórico de saídas</h1>
+        <p>Consulte os registros de alunos que já deixaram a escola.</p>
+      </div>
+    </header>
+
+    <section class="content-card">
+
+      <h2>Saídas realizadas</h2>
+
+      <div class="table-container">
+        <table>
+          <thead>
+          <tr>
+            <th>Aluno</th>
+            <th>Turma</th>
+            <th>Tipo de autorização</th>
+            <th>Professor</th>
+            <th>Motivo</th>
+            <th>Data da solicitação</th>
+            <th>Data da saída</th>
+          </tr>
+          </thead>
+
+          <tbody>
+
+          <tr th:each="saida : ${saidas}">
+
+            <td th:text="${saida.aluno.nome}"></td>
+
+            <td th:text="${saida.aluno.turma != null
+                            ? saida.aluno.turma.curso + ' - ' +
+                              saida.aluno.turma.ano +
+                              saida.aluno.turma.letra
+                            : 'Não informada'}">
+            </td>
+
+            <td>
+                            <span th:if="${saida.mensagem.tipo != null
+                                and saida.mensagem.tipo.name() == 'SAIDA_ANTECIPADA_TURMA'}">
+                                Saída antecipada
+                            </span>
+
+              <span th:if="${saida.mensagem.tipo != null
+                                and saida.mensagem.tipo.name() == 'LIBERACAO_EXTRAORDINARIA'}">
+                                Extraordinária
+                            </span>
+            </td>
+
+            <td th:text="${saida.mensagem.professor != null
+                            ? saida.mensagem.professor.nome
+                            : 'Não se aplica'}">
+            </td>
+
+            <td th:text="${saida.mensagem.detalhamento}"></td>
+
+            <td th:text="${#temporals.format(
+                            saida.mensagem.dataSolicitacao,
+                            'dd/MM/yyyy HH:mm')}">
+            </td>
+
+            <td th:text="${saida.dataSaida != null
+                            ? #temporals.format(
+                                saida.dataSaida,
+                                'dd/MM/yyyy HH:mm')
+                            : 'Não registrada'}">
+            </td>
+
+          </tr>
+
+          <tr th:if="${#lists.isEmpty(saidas)}">
+            <td colspan="7">
+              Ainda não existem saídas registradas no histórico.
+            </td>
+          </tr>
+
+          </tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </main>
+</div>
+
+</body>
+</html>

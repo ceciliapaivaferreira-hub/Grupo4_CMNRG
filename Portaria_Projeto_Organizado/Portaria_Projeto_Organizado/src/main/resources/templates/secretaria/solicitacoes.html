@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Liberação de Saídas</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Área da secretaria</p>
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/secretaria/solicitacoes}">Liberações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Liberação de saídas</h1>
+                <p>Pedidos aprovados aguardando liberação da secretaria.</p>
+            </div>
+        </header>
+
+        <div th:if="${mensagem}" class="alert-success" th:text="${mensagem}"></div>
+        <div th:if="${erro}" class="alert-error" th:text="${erro}"></div>
+
+        <section class="content-card">
+            <div th:each="item : ${mensagens}">
+                <h3>Solicitação nº <span th:text="${item.id}"></span></h3>
+
+                <p><strong>Aluno(s):</strong></p>
+                <ul>
+                    <li th:each="aluno : ${item.alunos}" th:text="${aluno.nome}"></li>
+                </ul>
+
+                <p>
+                    <strong>Responsável:</strong>
+                    <span th:text="${item.professor != null
+                       ? item.professor.nome
+                       : 'Secretaria'}"></span>
+                </p>
+
+                <p><strong>Motivo:</strong>
+                    <span th:text="${item.detalhamento}"></span>
+                </p>
+
+                <p><strong>Resposta do professor:</strong>
+                    <span th:text="${item.respostaProfessor}"></span>
+                </p>
+
+                <form th:action="@{/secretaria/liberar/{id}(id=${item.id})}"
+                      method="post">
+                    <button type="submit" class="btn-primary">
+                        Liberar saída
+                    </button>
+                </form>
+
+                <hr>
+            </div>
+
+            <p th:if="${#lists.isEmpty(mensagens)}">
+                Não existem solicitações aguardando liberação.
+            </p>
+        </section>
+    </main>
+</div>
+</body>
+</html>

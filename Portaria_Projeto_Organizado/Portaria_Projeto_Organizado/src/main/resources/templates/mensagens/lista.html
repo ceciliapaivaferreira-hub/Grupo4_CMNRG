@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitações | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}" class="active">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Solicitações de saída</h1>
+                <p>Consulte e acompanhe os pedidos de saída dos alunos.</p>
+            </div>
+
+            <a th:href="@{/mensagens/nova}" class="btn-primary">
+                + Nova solicitação
+            </a>
+        </header>
+
+        <div th:if="${mensagem}"
+             class="alert-success"
+             th:text="${mensagem}">
+        </div>
+
+        <div th:if="${erro}"
+             class="alert-error"
+             th:text="${erro}">
+        </div>
+
+        <section class="content-card">
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Nº</th>
+                        <th>Tipo de saída</th>
+                        <th>Aluno(s)</th>
+                        <th>Professor</th>
+                        <th>Data</th>
+                        <th>Situação</th>
+                        <th>Ações</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="item : ${mensagens}">
+
+                        <td th:text="${item.id}"></td>
+
+                        <td>
+                            <span th:if="${item.tipo != null}"
+                                  th:switch="${item.tipo.name()}">
+
+                                <span th:case="'SAIDA_ANTECIPADA_TURMA'">
+                                    Saída antecipada
+                                </span>
+
+                                <span th:case="'LIBERACAO_EXTRAORDINARIA'">
+                                    Liberação extraordinária
+                                </span>
+                            </span>
+                        </td>
+
+                        <td>
+                            <span th:each="aluno, iter : ${item.alunos}">
+                                <span th:text="${aluno.nome}"></span>
+                                <span th:if="${!iter.last}">, </span>
+                            </span>
+                        </td>
+
+                        <td th:text="${item.professor != null
+                            ? item.professor.nome
+                            : 'Não necessário'}">
+                        </td>
+
+                        <td th:text="${#temporals.format(
+                            item.dataSolicitacao,
+                            'dd/MM/yyyy HH:mm')}">
+                        </td>
+
+                        <td th:text="${item.situacao}"></td>
+
+                        <td>
+                            <a th:href="@{/mensagens/detalhes/{id}(id=${item.id})}"
+                               class="btn-edit">
+                                Ver detalhes
+                            </a>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(mensagens)}">
+                        <td colspan="7">
+                            Nenhuma solicitação cadastrada.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

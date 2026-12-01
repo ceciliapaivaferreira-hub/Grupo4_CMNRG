@@ -1,0 +1,77 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitações do Professor</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div class="layout">
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Área do professor</p>
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/professor/solicitacoes}">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+        <header class="topbar">
+            <div>
+                <h1>Solicitações pendentes</h1>
+                <p>Analise os pedidos de saída dos alunos.</p>
+            </div>
+        </header>
+
+        <div th:if="${mensagem}" class="alert-success" th:text="${mensagem}"></div>
+        <div th:if="${erro}" class="alert-error" th:text="${erro}"></div>
+
+        <section class="content-card">
+            <div th:each="item : ${mensagens}">
+                <h3>Solicitação nº <span th:text="${item.id}"></span></h3>
+
+                <p><strong>Aluno(s):</strong></p>
+                <ul>
+                    <li th:each="aluno : ${item.alunos}" th:text="${aluno.nome}"></li>
+                </ul>
+
+                <p><strong>Motivo:</strong>
+                    <span th:text="${item.detalhamento}"></span>
+                </p>
+
+                <p><strong>Data:</strong>
+                    <span th:text="${#temporals.format(item.dataSolicitacao, 'dd/MM/yyyy HH:mm')}"></span>
+                </p>
+
+                <form th:action="@{/professor/aprovar/{id}(id=${item.id})}"
+                      method="post">
+                    <label>Resposta / observação</label>
+                    <textarea name="resposta" rows="2"
+                              placeholder="Justificativa ou observação..."
+                              required></textarea>
+                    <button type="submit" class="btn-primary">Aprovar</button>
+                </form>
+
+                <form th:action="@{/professor/recusar/{id}(id=${item.id})}"
+                      method="post">
+                    <label>Motivo da recusa</label>
+                    <textarea name="resposta" rows="2"
+                              placeholder="Informe o motivo da recusa..."
+                              required></textarea>
+                    <button type="submit">Recusar</button>
+                </form>
+
+                <hr>
+            </div>
+
+            <p th:if="${#lists.isEmpty(mensagens)}">
+                Não existem solicitações aguardando aprovação.
+            </p>
+        </section>
+    </main>
+</div>
+</body>
+</html>
