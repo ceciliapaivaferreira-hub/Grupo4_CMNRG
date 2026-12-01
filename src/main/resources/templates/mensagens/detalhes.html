@@ -1,0 +1,82 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalhes da Solicitação | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Detalhes da solicitação</h1>
+                <p>Consulte as informações e o andamento do pedido.</p>
+            </div>
+        </header>
+
+        <section class="content-card">
+
+            <p><strong>Número:</strong>
+                <span th:text="${mensagem.id}"></span>
+            </p>
+
+            <p><strong>Aluno(s):</strong></p>
+            <ul>
+                <li th:each="aluno : ${mensagem.alunos}"
+                    th:text="${aluno.nome}">
+                </li>
+            </ul>
+
+            <p><strong>Turma:</strong>
+                <span th:text="${mensagem.turma != null ? mensagem.turma.curso + ' - ' + mensagem.turma.ano + mensagem.turma.letra : 'Não informada'}"></span>
+            </p>
+
+            <p><strong>Professor responsável:</strong>
+                <span th:text="${mensagem.professor != null ? mensagem.professor.nome : 'Não definido'}"></span>
+            </p>
+
+            <p><strong>Data da solicitação:</strong>
+                <span th:text="${#temporals.format(mensagem.dataSolicitacao, 'dd/MM/yyyy HH:mm')}"></span>
+            </p>
+
+            <p><strong>Motivo:</strong></p>
+            <p th:text="${mensagem.detalhamento}"></p>
+
+            <p><strong>Situação:</strong>
+                <span th:text="${mensagem.situacao}"></span>
+            </p>
+
+            <div th:if="${mensagem.respostaProfessor != null}">
+                <p><strong>Resposta do professor:</strong></p>
+                <p th:text="${mensagem.respostaProfessor}"></p>
+            </div>
+
+            <div class="form-actions">
+                <a th:href="@{/mensagens}">Voltar para solicitações</a>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

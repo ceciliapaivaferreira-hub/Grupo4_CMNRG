@@ -1,0 +1,112 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alunos | Portaria Escolar</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema Escolar</p>
+
+        <nav>
+            <a href="/">Painel</a>
+            <a href="/alunos" class="active">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}">Solicitações</a>
+            <a th:href="@{/portaria/saidas}">Portaria</a>
+        </nav>
+
+        <div class="sidebar-footer">
+            Sistema de Controle Escolar
+        </div>
+    </aside>
+
+    <main class="content">
+
+        <header class="topbar">
+            <div>
+                <h1>Alunos</h1>
+                <p>Gerenciamento dos alunos cadastrados</p>
+            </div>
+            <span class="user-label">Área administrativa</span>
+        </header>
+
+        <section class="page-section">
+
+            <div class="section-header">
+                <div>
+                    <h2>Lista de alunos</h2>
+                    <p>Consulte e gerencie os registros escolares.</p>
+                </div>
+
+                <a th:href="@{/alunos/novo}" class="btn-primary">
+                    + Novo aluno
+                </a>
+            </div>
+
+            <div th:if="${mensagem}" class="alert success"
+                 th:text="${mensagem}"></div>
+
+            <div th:if="${erro}" class="alert error"
+                 th:text="${erro}"></div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Matrícula</th>
+                        <th>Nome</th>
+                        <th>Idade</th>
+                        <th>Turma</th>
+                        <th>Ações</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+                    <tr th:each="aluno : ${alunos}">
+                        <td th:text="${aluno.matricula}"></td>
+                        <td th:text="${aluno.nome}"></td>
+                        <td th:text="${aluno.idade}"></td>
+                        <td th:text="${aluno.turma != null ?
+                            aluno.turma.curso + ' - ' +
+                            aluno.turma.ano + aluno.turma.letra : 'Não definida'}">
+                        </td>
+
+                        <td class="actions">
+                            <a th:href="@{/alunos/editar/{id}(id=${aluno.id})}"
+                               class="btn-edit">Editar</a>
+
+                            <form th:action="@{/alunos/excluir/{id}(id=${aluno.id})}"
+                                  method="post"
+                                  onsubmit="return confirm('Deseja realmente excluir este aluno?');">
+
+                                <button type="submit" class="btn-delete">
+                                    Excluir
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(alunos)}">
+                        <td colspan="5" class="empty-message">
+                            Nenhum aluno cadastrado.
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,129 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Controle de Saídas | Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Área da portaria</p>
+
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/portaria/saidas}" class="active">Saídas autorizadas</a>
+            <a th:href="@{/portaria/historico}">Histórico de saídas</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Controle de saídas</h1>
+                <p>Confira as autorizações e registre a saída de cada aluno.</p>
+            </div>
+        </header>
+
+        <div th:if="${mensagem}"
+             class="alert-success"
+             th:text="${mensagem}">
+        </div>
+
+        <div th:if="${erro}"
+             class="alert-error"
+             th:text="${erro}">
+        </div>
+
+        <section class="content-card">
+
+            <h2>Alunos aguardando saída</h2>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Aluno</th>
+                        <th>Turma</th>
+                        <th>Tipo de autorização</th>
+                        <th>Professor</th>
+                        <th>Motivo</th>
+                        <th>Data da solicitação</th>
+                        <th>Ação</th>
+                    </tr>
+                    </thead>
+
+                    <tbody>
+
+                    <tr th:each="saida : ${saidas}">
+
+                        <td th:text="${saida.aluno.nome}"></td>
+
+                        <td th:text="${saida.aluno.turma != null
+                            ? saida.aluno.turma.curso + ' - ' +
+                              saida.aluno.turma.ano +
+                              saida.aluno.turma.letra
+                            : 'Não informada'}">
+                        </td>
+
+                        <td>
+                            <span th:if="${saida.mensagem.tipo != null
+                                and saida.mensagem.tipo.name() == 'SAIDA_ANTECIPADA_TURMA'}">
+                                Saída antecipada
+                            </span>
+
+                            <span th:if="${saida.mensagem.tipo != null
+                                and saida.mensagem.tipo.name() == 'LIBERACAO_EXTRAORDINARIA'}">
+                                Extraordinária
+                            </span>
+                        </td>
+
+                        <td th:text="${saida.mensagem.professor != null
+                            ? saida.mensagem.professor.nome
+                            : 'Não se aplica'}">
+                        </td>
+
+                        <td th:text="${saida.mensagem.detalhamento}"></td>
+
+                        <td th:text="${#temporals.format(
+                            saida.mensagem.dataSolicitacao,
+                            'dd/MM/yyyy HH:mm')}">
+                        </td>
+
+                        <td>
+                            <form
+                                    th:action="@{/portaria/registrar-saida/{id}(id=${saida.id})}"
+                                    method="post">
+
+                                <button type="submit" class="btn-primary">
+                                    Registrar saída
+                                </button>
+
+                            </form>
+                        </td>
+
+                    </tr>
+
+                    <tr th:if="${#lists.isEmpty(saidas)}">
+                        <td colspan="7">
+                            Não existem alunos aguardando registro de saída.
+                        </td>
+                    </tr>
+
+                    </tbody>
+                </table>
+            </div>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,73 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Professor | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 th:text="${professor.id == null ? 'Novo professor' : 'Editar professor'}">
+                    Cadastro de professor
+                </h1>
+                <p>Preencha os dados do professor.</p>
+            </div>
+        </header>
+
+        <section class="content-card">
+
+            <form th:action="@{/professores/salvar}"
+                  th:object="${professor}"
+                  method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <label for="nome">Nome completo</label>
+                <input type="text" id="nome" th:field="*{nome}"
+                       placeholder="Digite o nome do professor" required>
+
+                <label for="matricula">Matrícula</label>
+                <input type="text" id="matricula" th:field="*{matricula}"
+                       placeholder="Digite a matrícula" required>
+
+                <label for="presenca">Situação de presença</label>
+                <select id="presenca" th:field="*{presenca}" required>
+                    <option value="true">Presente</option>
+                    <option value="false">Ausente</option>
+                </select>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar professor</button>
+                    <a th:href="@{/professores}">Cancelar</a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

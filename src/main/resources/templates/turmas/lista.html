@@ -1,0 +1,88 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Turmas | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Turmas</h1>
+                <p>Gerenciamento das turmas escolares.</p>
+            </div>
+            <a th:href="@{/turmas/novo}" class="btn-primary">
+                + Nova turma
+            </a>
+        </header>
+
+        <div th:if="${mensagem}" class="alert-success" th:text="${mensagem}"></div>
+        <div th:if="${erro}" class="alert-error" th:text="${erro}"></div>
+
+        <section class="content-card">
+            <table>
+                <thead>
+                <tr>
+                    <th>Curso</th>
+                    <th>Ano</th>
+                    <th>Turma</th>
+                    <th>Horário de liberação</th>
+                    <th>Liberação</th>
+                    <th>Professor</th>
+                    <th>Ações</th>
+                </tr>
+                </thead>
+
+                <tbody>
+                <tr th:each="turma : ${turmas}">
+                    <td th:text="${turma.curso}"></td>
+                    <td th:text="${turma.ano}"></td>
+                    <td th:text="${turma.letra}"></td>
+                    <td th:text="${turma.horarioLiberacao}"></td>
+                    <td th:text="${turma.liberacao == true ? 'Permitida' : 'Não permitida'}"></td>
+                    <td th:text="${turma.professor != null ? turma.professor.nome : 'Não definido'}"></td>
+                    <td>
+                        <a th:href="@{/turmas/editar/{id}(id=${turma.id})}">
+                            Editar
+                        </a>
+
+                        <form th:action="@{/turmas/excluir/{id}(id=${turma.id})}"
+                              method="post"
+                              style="display:inline"
+                              onsubmit="return confirm('Deseja excluir esta turma?')">
+                            <button type="submit">Excluir</button>
+                        </form>
+                    </td>
+                </tr>
+
+                <tr th:if="${#lists.isEmpty(turmas)}">
+                    <td colspan="7">Nenhuma turma cadastrada.</td>
+                </tr>
+                </tbody>
+            </table>
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>

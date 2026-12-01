@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro de Turma | Sistema de Portaria</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <h2>PORTARIA</h2>
+        <p class="sidebar-subtitle">Sistema escolar</p>
+        <nav>
+            <a th:href="@{/}">Início</a>
+            <a th:href="@{/alunos}">Alunos</a>
+            <a th:href="@{/professores}">Professores</a>
+            <a th:href="@{/turmas}">Turmas</a>
+            <a th:href="@{/mensagens}">Solicitações</a>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1 th:text="${turma.id == null ? 'Nova turma' : 'Editar turma'}">
+                    Cadastro de turma
+                </h1>
+                <p>Preencha as informações da turma.</p>
+            </div>
+        </header>
+
+        <section class="content-card">
+
+            <form th:action="@{/turmas/salvar}"
+                  th:object="${turma}"
+                  method="post">
+
+                <input type="hidden" th:field="*{id}">
+
+                <label for="curso">Curso</label>
+                <input type="text" id="curso" th:field="*{curso}"
+                       placeholder="Ex.: Informática" required>
+
+                <label for="ano">Ano</label>
+                <input type="number" id="ano" th:field="*{ano}"
+                       placeholder="Ex.: 3" min="1" required>
+
+                <label for="letra">Identificação da turma</label>
+                <input type="text" id="letra" th:field="*{letra}"
+                       placeholder="Ex.: A" required>
+
+                <label for="horarioLiberacao">Horário de liberação</label>
+                <input type="time" id="horarioLiberacao"
+                       th:field="*{horarioLiberacao}" required>
+
+                <label for="liberacao">Permissão de liberação</label>
+                <select id="liberacao" th:field="*{liberacao}" required>
+                    <option value="true">Permitida</option>
+                    <option value="false">Não permitida</option>
+                </select>
+
+                <label for="professorId">Professor responsável</label>
+                <select id="professorId" name="professorId">
+                    <option value="">Nenhum professor selecionado</option>
+                    <option th:each="professor : ${professores}"
+                            th:value="${professor.id}"
+                            th:text="${professor.nome}"
+                            th:selected="${turma.professor != null and turma.professor.id == professor.id}">
+                    </option>
+                </select>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn-primary">Salvar turma</button>
+                    <a th:href="@{/turmas}">Cancelar</a>
+                </div>
+
+            </form>
+
+        </section>
+
+    </main>
+</div>
+
+</body>
+</html>
